@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Reported Speech: Secret Agent Mission</title>
+<meta name="claude:search" content="An English grammar game for 9th grade about reported speech. Players complete three agent missions: choose the correct reported sentence, build a sentence from word chips, and type the answer. Covers Present Simple, Present Continuous, Present Perfect, Past Simple, Past Continuous, will, can and have to. Has score, streak and lives.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{color-scheme:light dark;--bg:#f4f1ea;--card:#fff;--tx:#1d2433;--mu:#5d6678;--ac:#2f5fe3;--ok:#1f9d55;--no:#d6453d;--ln:#dcd7ca;--ch:#eef1fb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171f;--card:#1e2330;--tx:#eceff6;--mu:#9aa3b8;--ac:#7c9bff;--ok:#4cc38a;--no:#ff7b72;--ln:#323a4d;--ch:#283050}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#14171f;--card:#1e2330;--tx:#eceff6;--mu:#9aa3b8;--ac:#7c9bff;--ok:#4cc38a;--no:#ff7b72;--ln:#323a4d;--ch:#283050}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:17px/1.5 Georgia,'Times New Roman',serif;min-height:100vh}
+.w{max-width:720px;margin:0 auto;padding:16px}
+h1{font-size:28px;margin:8px 0}h2{font-size:21px;margin:4px 0 8px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:18px;margin:12px 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;font:600 15px system-ui,sans-serif;flex-wrap:wrap}
+.bar{height:8px;background:var(--ln);border-radius:5px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--ac);transition:width .3s}
+.say{font-size:21px;font-style:italic}.tag{font:600 13px system-ui,sans-serif;color:var(--mu);text-transform:uppercase;letter-spacing:.04em}
+button{font:600 16px system-ui,sans-serif;cursor:pointer;border-radius:10px;border:1px solid var(--ln);background:var(--card);color:var(--tx);padding:12px 16px}
+button.p{background:var(--ac);color:#fff;border-color:var(--ac)}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;font-family:Georgia,serif}.opt:hover{border-color:var(--ac)}
+.opt.ok{background:var(--ok);color:#fff;border-color:var(--ok)}.opt.no{background:var(--no);color:#fff;border-color:var(--no)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.chip{background:var(--ch);padding:8px 12px;font-family:Georgia,serif}
+.slot{min-height:56px;border:2px dashed var(--ln);border-radius:10px;padding:8px;display:flex;flex-wrap:wrap;gap:8px}
+input[type=text]{width:100%;font:18px Georgia,serif;padding:12px;border-radius:10px;border:2px solid var(--ln);background:var(--bg);color:var(--tx)}
+.fb{padding:12px;border-radius:10px;margin:12px 0;font-family:system-ui,sans-serif;font-size:15px}.fb.ok{background:color-mix(in srgb,var(--ok) 18%,transparent)}.fb.no{background:color-mix(in srgb,var(--no) 18%,transparent)}
+table{border-collapse:collapse;width:100%;font:14px system-ui,sans-serif}td,th{border-bottom:1px solid var(--ln);padding:6px;text-align:left}
+.scroll{overflow-x:auto}.big{font-size:54px;text-align:center}.pop{animation:pop .4s}@keyframes pop{50%{transform:scale(1.15)}}
+</style></head><body><div class="w" id="app"></div>
+<script>
+const $=s=>document.querySelector(s);
+const sh=a=>[...a].sort(()=>Math.random()-.5);
+const CH=[
+{d:'Tom: “I like pizza.”',o:['Tom said that he liked pizza.','Tom said that he had liked pizza.','Tom said that I liked pizza.'],t:'Present Simple → Past Simple'},
+{d:'Anna: “I am reading a book now.”',o:['Anna said that she was reading a book then.','Anna said that she is reading a book now.','Anna said that she had been reading a book now.'],t:'Present Continuous → Past Continuous (now → then)'},
+{d:'Mark: “I have finished my homework.”',o:['Mark said that he had finished his homework.','Mark said that he has finished his homework.','Mark said that he finished my homework.'],t:'Present Perfect → Past Perfect (my → his)'},
+{d:'Kate: “I visited Paris last year.”',o:['Kate said that she had visited Paris the year before.','Kate said that she visited Paris last year.','Kate said that she had visited Paris the next year.'],t:'Past Simple → Past Perfect (last year → the year before)'},
+{d:'The kids: “We were watching TV at eight.”',o:['The kids said that they had been watching TV at eight.','The kids said that they are watching TV at eight.','The kids said that they would be watching TV at eight.'],t:'Past Continuous → Past Perfect Continuous'},
+{d:'Lena: “I will call you tomorrow.”',o:['Lena said that she would call me the next day.','Lena said that she will call me tomorrow.','Lena said that she would call you tomorrow.'],t:'will → would (tomorrow → the next day, you → me)'},
+{d:'Max: “I can swim very well.”',o:['Max said that he could swim very well.','Max said that he can swim very well.','Max said that he would swim very well.'],t:'can → could'},
+{d:'Olga: “I have to study tonight.”',o:['Olga said that she had to study that night.','Olga said that she has to study tonight.','Olga said that she had had to study tonight.'],t:'have to → had to (tonight → that night)'}];
+const BU=[
+{d:'Kids: “We live in London.”',a:'They said that they lived in London.',x:['live','had'],t:'Present Simple → Past Simple'},
+{d:'Jack: “She is cooking dinner.”',a:'He said that she was cooking dinner.',x:['is','cooked'],t:'Present Continuous → Past Continuous'},
+{d:'Sam: “I have lost my keys.”',a:'Sam said that he had lost his keys.',x:['my','has'],t:'Present Perfect → Past Perfect'},
+{d:'Nina: “I saw this film yesterday.”',a:'Nina said that she had seen that film the day before.',x:['yesterday','saw'],t:'Past Simple → Past Perfect; this → that'},
+{d:'Twins: “We will help you next week.”',a:'They said that they would help me the following week.',x:['will','you'],t:'will → would; next week → the following week'},
+{d:'Mum: “You can use my phone.”',a:'She said that I could use her phone.',x:['can','my'],t:'can → could; you → I; my → her'}];
+const TY=[
+{d:'Dan: “I don’t eat meat.”',a:['dan said he did not eat meat'],t:'Present Simple → Past Simple (don’t → didn’t)'},
+{d:'Mia: “I’m learning Spanish.”',a:['mia said she was learning spanish'],t:'Present Continuous → Past Continuous'},
+{d:'Peter: “I have never been to Rome.”',a:['peter said he had never been to rome'],t:'Present Perfect → Past Perfect'},
+{d:'Sue: “I lost my wallet on Monday.”',a:['sue said she had lost her wallet on monday'],t:'Past Simple → Past Perfect'},
+{d:'Tom: “I was sleeping at ten.”',a:['tom said he had been sleeping at ten','tom said he was sleeping at ten'],t:'Past Continuous → Past Perfect Continuous (or stays)'},
+{d:'Alex: “We will win the game.”',a:['alex said they would win the game'],t:'will → would; we → they'},
+{d:'Ivan: “I can’t come to the party.”',a:['ivan said he could not come to the party'],t:'can’t → couldn’t'},
+{d:'Kim: “I have to leave early.”',a:['kim said she had to leave early'],t:'have to → had to'}];
+const MS=[
+{n:'Mission 1: Decode the message',s:'Choose the correct reported sentence.',k:'c',it:CH},
+{n:'Mission 2: Build the report',s:'Tap the words in the right order. Careful: some words are extra!',k:'b',it:BU},
+{n:'Mission 3: Write the report',s:'Type the reported sentence. Start with the name, then said.',k:'t',it:TY}];
+let S;
+function norm(s){return s.toLowerCase().replace(/[’]/g,"'").replace(/\b(\w+)n't\b/g,'$1 not').replace(/\bcan not\b/,'cannot').replace(/\bcannot\b/,'could not').replace(/[^a-z0-9' ]/g,' ').replace(/\bthat\b(?= (he|she|they|i|we|you)\b)/g,' ').replace(/\bcould not\b/,'could not').replace(/\s+/g,' ').trim().replace(/\bdid not\b/,'did not').replace(/\bten\b/,'ten').replace(/\b10\b/,'ten')}
+function start(){S={m:0,i:0,sc:0,h:5,st:0,ok:0,n:0,done:false,pl:[]};show()}
+function head(){const M=MS[S.m],p=S.i/M.it.length*100;return `<div class="top"><span>🕵️ ${M.n}</span><span>⭐ ${S.sc} &nbsp; 🔥 ${S.st} &nbsp; ${'❤️'.repeat(S.h)||'💀'}</span></div><div class="bar"><i style="width:${p}%"></i></div>`}
+function intro(){$('#app').innerHTML=`<h1>🕵️ Reported Speech: Secret Agent</h1><p>Agent, you intercepted secret messages. Report what people said using <b>reported speech</b>. You have 5 lives and 3 missions. Good luck!</p>
+<div class="card"><h2>Cheat sheet</h2><div class="scroll"><table><tr><th>Direct</th><th>Reported</th></tr>
+<tr><td>Present Simple</td><td>Past Simple</td></tr><tr><td>Present Continuous</td><td>Past Continuous</td></tr><tr><td>Present Perfect</td><td>Past Perfect</td></tr><tr><td>Past Simple</td><td>Past Perfect</td></tr><tr><td>Past Continuous</td><td>Past Perfect Continuous</td></tr><tr><td>will</td><td>would</td></tr><tr><td>can</td><td>could</td></tr><tr><td>have to</td><td>had to</td></tr></table></div>
+<p class="tag">Also change: I → he/she · my → his/her · now → then · today/tonight → that day/night · yesterday → the day before · tomorrow → the next day · last year → the year before · next week → the following week · this → that</p></div>
+<button class="p" onclick="start()">Start mission ▶</button>`}
+function show(){if(S.h<=0)return end(false);const M=MS[S.m];if(S.i>=M.it.length){S.m++;S.i=0;if(S.m>=MS.length)return end(true);return brief()}
+const q=M.it[S.i];S.pl=[];S.lock=false;let b='';
+if(M.k=='c'){S.sh=sh(q.o);b=S.sh.map((o,j)=>`<button class="opt" onclick="pick(${j})">${o}</button>`).join('')}
+if(M.k=='b'){S.pool=sh(q.a.replace(/\.$/,'').split(' ').concat(q.x).map((w,j)=>({w,j})));b='<div class="slot" id="sl"></div><div class="chips" id="pool"></div><button class="p" onclick="chk()">Check ✔</button>'}
+if(M.k=='t')b='<input type="text" id="in" autocomplete="off" autocapitalize="off" placeholder="Type here…" onkeydown="if(event.key==\'Enter\')chk()"><p></p><button class="p" onclick="chk()">Check ✔</button>';
+$('#app').innerHTML=head()+`<div class="card"><div class="tag">Question ${S.i+1} / ${M.it.length}</div><p class="say">${q.d}</p><p>${M.k=='c'?'Which report is correct?':''}</p>${b}<div id="fb"></div></div>`;
+if(M.k=='b')drawB();if(M.k=='t')$('#in').focus()}
+function brief(){const M=MS[S.m];$('#app').innerHTML=head()+`<div class="card"><h2>${M.n}</h2><p>${M.s}</p><button class="p" onclick="show()">Go ▶</button></div>`}
+function drawB(){const used=S.pl.map(o=>o.j);$('#sl').innerHTML=S.pl.map(o=>`<button class="chip" onclick="rm(${o.j})">${o.w}</button>`).join('');$('#pool').innerHTML=S.pool.filter(o=>!used.includes(o.j)).map(o=>`<button class="chip" onclick="add(${o.j})">${o.w}</button>`).join('')}
+function add(j){if(S.lock)return;S.pl.push(S.pool.find(o=>o.j==j));drawB()}
+function rm(j){if(S.lock)return;S.pl=S.pl.filter(o=>o.j!=j);drawB()}
+function res(ok,q,ans){S.lock=true;S.n++;if(ok){S.ok++;S.st++;S.sc+=10+(S.st>=3?5:0)}else{S.st=0;S.h--}
+$('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'} pop">${ok?'✅ Correct! '+(S.st>=3?'Streak bonus +5! ':''):'❌ Not quite. Correct: <b>'+ans+'</b><br>'}${q.t}</div><button class="p" onclick="S.i++;show()">${S.h<=0?'See result':'Next ▶'}</button>`}
+function pick(j){if(S.lock)return;const q=MS[0].it[S.i],ok=S.sh[j]==q.o[0];document.querySelectorAll('.opt').forEach((b,k)=>{if(S.sh[k]==q.o[0])b.classList.add('ok');else if(k==j)b.classList.add('no')});res(ok,q,q.o[0])}
+function chk(){if(S.lock)return;const q=MS[S.m].it[S.i];let ok;
+if(S.m==1){if(!S.pl.length)return;ok=norm(S.pl.map(o=>o.w).join(' '))==norm(q.a);res(ok,q,q.a)}
+else{const v=$('#in').value;if(!v.trim())return;ok=q.a.map(norm).includes(norm(v).replace(/\b(said|told)\b/,'said'));$('#in').disabled=true;res(ok,q,q.a[0].charAt(0).toUpperCase()+q.a[0].slice(1)+'.')}}
+function end(w){const r=S.sc>=270?'🏆 Legendary Agent':S.sc>=180?'🥈 Senior Agent':S.sc>=100?'🥉 Field Agent':'🎓 Rookie';
+$('#app').innerHTML=`<div class="card"><div class="big">${w?'🎉':'💥'}</div><h1 style="text-align:center">${w?'Mission complete!':'Mission failed'}</h1><p style="text-align:center">Score: <b>${S.sc}</b> · Correct: ${S.ok} / ${S.n}<br>Rank: <b>${r}</b></p><div style="text-align:center"><button class="p" onclick="start()">Play again 🔁</button></div></div>`}
+intro();
+</script></body></html>
